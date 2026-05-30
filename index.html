@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>辛迪塔罗 - 占卜牌阵</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;1,300;1,400&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Crimson Pro', Georgia, serif; background: #0a0612; color: #e8dfc8; min-height: 100vh; overflow-x: hidden; }
+  .stars { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle linear infinite; }
+  @keyframes twinkle { 0%,100%{opacity:.2;transform:scale(1)} 50%{opacity:.9;transform:scale(1.3)} }
+  .container { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 24px 16px 60px; }
+  .header { text-align: center; margin-bottom: 28px; }
+  .header h1 { font-family: 'Cinzel', serif; font-size: 26px; font-weight: 700; letter-spacing: 4px; color: #d4af5a; text-shadow: 0 0 30px rgba(212,175,90,0.4); margin-bottom: 6px; }
+  .header p { font-size: 14px; color: #9a8c78; letter-spacing: 1px; font-style: italic; }
+  .divider { display: flex; align-items: center; gap: 12px; margin: 14px 0; }
+  .divider-line { flex: 1; height: 1px; background: linear-gradient(to right, transparent, #d4af5a44, transparent); }
+  .divider-gem { width: 7px; height: 7px; background: #d4af5a; transform: rotate(45deg); box-shadow: 0 0 8px #d4af5a88; }
+
+  .deck-section { margin-bottom: 20px; }
+  .section-label { font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 3px; color: #7a6e5e; text-transform: uppercase; margin-bottom: 10px; text-align: center; }
+  .deck-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+  .deck-btn { background: rgba(255,255,255,0.03); border: 1px solid #3a2f20; border-radius: 10px; padding: 12px 8px; cursor: pointer; text-align: center; transition: all 0.25s; color: #c4b08a; font-family: 'Crimson Pro', serif; }
+  .deck-btn:hover { border-color: #d4af5a66; background: rgba(212,175,90,0.06); transform: translateY(-2px); }
+  .deck-btn.active { border-color: #d4af5a; background: rgba(212,175,90,0.1); color: #d4af5a; box-shadow: 0 0 20px rgba(212,175,90,0.15), inset 0 0 20px rgba(212,175,90,0.05); }
+  .deck-icon { font-size: 22px; display: block; margin-bottom: 5px; }
+  .deck-name { font-size: 13px; font-weight: 600; display: block; }
+  .deck-count { font-size: 11px; color: #7a6e5e; display: block; margin-top: 2px; }
+
+  /* Sub-deck tabs for tarot */
+  .subdeck-tabs { display: flex; gap: 6px; justify-content: center; margin-bottom: 16px; flex-wrap: wrap; }
+  .subdeck-tab { background: rgba(255,255,255,0.03); border: 1px solid #3a2f20; border-radius: 20px; padding: 5px 14px; cursor: pointer; font-family: 'Crimson Pro', serif; font-size: 13px; color: #9a8c78; transition: all 0.2s; white-space: nowrap; }
+  .subdeck-tab:hover { border-color: #d4af5a55; color: #c4b08a; }
+  .subdeck-tab.active { border-color: #d4af5a; color: #d4af5a; background: rgba(212,175,90,0.08); }
+
+  .controls { display: flex; gap: 10px; justify-content: center; align-items: center; margin-bottom: 22px; flex-wrap: wrap; }
+  .count-control { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.03); border: 1px solid #3a2f20; border-radius: 8px; padding: 7px 14px; }
+  .count-label { font-size: 13px; color: #9a8c78; font-style: italic; }
+  .count-btns { display: flex; align-items: center; gap: 8px; }
+  .count-btn { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #5a4f3f; background: transparent; color: #d4af5a; cursor: pointer; font-size: 16px; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
+  .count-btn:hover { border-color: #d4af5a; background: rgba(212,175,90,0.1); }
+  .count-display { font-family: 'Cinzel', serif; font-size: 17px; color: #d4af5a; min-width: 22px; text-align: center; }
+  .shuffle-btn { background: linear-gradient(135deg, #1a0f05 0%, #2d1f0a 50%, #1a0f05 100%); border: 1px solid #d4af5a; border-radius: 8px; padding: 9px 24px; color: #d4af5a; font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 2px; cursor: pointer; transition: all 0.3s; box-shadow: 0 0 15px rgba(212,175,90,0.1); }
+  .shuffle-btn:hover { background: linear-gradient(135deg, #2d1f0a 0%, #4a350f 50%, #2d1f0a 100%); box-shadow: 0 0 25px rgba(212,175,90,0.25); transform: translateY(-1px); }
+  .reset-btn { background: transparent; border: 1px solid #3a2f20; border-radius: 6px; padding: 6px 16px; color: #7a6e5e; font-family: 'Crimson Pro', serif; font-size: 13px; cursor: pointer; transition: all 0.2s; font-style: italic; }
+  .reset-btn:hover { border-color: #5a4f3f; color: #c4b08a; }
+
+  .card-area { margin-bottom: 22px; min-height: 240px; }
+  .card-hint { text-align: center; color: #5a4f3f; font-style: italic; font-size: 15px; padding: 50px 0; }
+  .cards-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding: 8px 0; }
+
+  .card-wrapper { perspective: 1000px; width: 100px; height: 170px; cursor: pointer; flex-shrink: 0; }
+  .card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.7s cubic-bezier(0.4,0,0.2,1); transform-style: preserve-3d; }
+  .card-wrapper.flipped .card-inner { transform: rotateY(180deg); }
+  .card-face, .card-back { position: absolute; width: 100%; height: 100%; border-radius: 9px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .card-back { background: #0f0820; border: 1px solid #3a2f20; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .card-back:hover { border-color: #d4af5a66; box-shadow: 0 0 18px rgba(212,175,90,0.15); transform: translateY(-4px); transition: all 0.25s; }
+  .card-back-svg { width: 100%; height: 100%; }
+  .card-face { transform: rotateY(180deg); border: 1px solid #d4af5a55; overflow: hidden; }
+  .card-face-bg { position: absolute; top:0;left:0;width:100%;height:100%; }
+  .card-face-content { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100%; padding: 8px 6px; align-items: center; }
+  .card-symbol { font-size: 28px; margin: 8px 0 4px; filter: drop-shadow(0 0 6px rgba(212,175,90,0.5)); }
+  .card-number { font-family: 'Cinzel', serif; font-size: 8px; letter-spacing: 1px; color: #7a6e5e; margin-bottom: 3px; }
+  .card-title { font-family: 'Cinzel', serif; font-size: 9px; font-weight: 600; color: #d4af5a; text-align: center; line-height: 1.3; margin-bottom: 4px; }
+  .card-suit-badge { font-size: 8px; color: #9a8c78; margin-bottom: 3px; }
+  .card-divider { width: 36px; height: 1px; background: linear-gradient(to right, transparent, #d4af5a55, transparent); margin: 3px 0; }
+  .card-keywords { font-size: 8px; color: #9a8c78; text-align: center; font-style: italic; line-height: 1.4; }
+  .card-reversed-badge { font-size: 7px; color: #c44; border: 1px solid #c4444444; border-radius: 3px; padding: 1px 4px; margin-top: auto; letter-spacing: 1px; }
+  .card-corner { position: absolute; top: 5px; left: 5px; font-family: 'Cinzel', serif; font-size: 7px; color: #5a4f3f; }
+  .card-corner.br { top:auto;left:auto;bottom:5px;right:5px;transform:rotate(180deg); }
+
+  .result-panel { background: rgba(255,255,255,0.02); border: 1px solid #2a201a; border-radius: 12px; padding: 18px; min-height: 70px; }
+  .result-empty { text-align: center; color: #4a4030; font-style: italic; font-size: 14px; padding: 16px 0; }
+  .result-header { font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 3px; color: #7a6e5e; text-transform: uppercase; margin-bottom: 10px; text-align: center; }
+  .result-cards { display: flex; flex-direction: column; gap: 8px; }
+  .result-card-item { display: flex; gap: 10px; align-items: flex-start; padding: 9px; background: rgba(212,175,90,0.04); border: 1px solid #3a2f2044; border-radius: 8px; animation: fadeIn 0.5s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+  .result-pos { font-family: 'Cinzel', serif; font-size: 10px; color: #d4af5a; min-width: 36px; padding-top: 2px; }
+  .result-info { flex: 1; }
+  .result-name { font-family: 'Cinzel', serif; font-size: 12px; color: #e8dfc8; margin-bottom: 3px; }
+  .result-meaning { font-size: 13px; color: #9a8c78; font-style: italic; line-height: 1.5; }
+  .result-reversed { color: #c47; font-size: 10px; }
+  .result-suit { font-size: 10px; color: #7a6e5e; }
+
+  .shuffle-overlay { position: fixed; top:0;left:0;width:100%;height:100%; background: rgba(5,2,10,0.85); z-index: 100; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  .shuffle-overlay.active { opacity: 1; pointer-events: all; }
+  .shuffle-card { position: absolute; width: 80px; height: 130px; border-radius: 7px; background: #0f0820; border: 1px solid #3a2f20; top: 50%; left: 50%; transform: translate(-50%,-50%); animation: shuffleCard 0.8s ease-in-out infinite alternate; }
+  @keyframes shuffleCard { from{transform:translate(calc(-50% - 35px),-50%) rotate(-15deg)} to{transform:translate(calc(-50% + 35px),-50%) rotate(15deg)} }
+  .shuffle-text { position: absolute; bottom: -45px; width: 100%; text-align: center; font-family: 'Cinzel', serif; font-size: 13px; color: #d4af5a; letter-spacing: 3px; animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:.5} 50%{opacity:1} }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div class="shuffle-overlay" id="shuffleOverlay">
+  <div style="position:relative;">
+    <div style="position:relative;width:180px;height:230px;">
+      <div class="shuffle-card" style="animation-delay:0s;animation-duration:.7s;"></div>
+      <div class="shuffle-card" style="animation-delay:.1s;animation-duration:.9s;opacity:.7;"></div>
+      <div class="shuffle-card" style="animation-delay:.2s;animation-duration:.6s;opacity:.5;"></div>
+    </div>
+    <div class="shuffle-text">洗 牌 中</div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="header">
+    <h1>✦ 占卜牌阵 ✦</h1>
+    <p>Cartomancy & Divination</p>
+    <div class="divider"><div class="divider-line"></div><div class="divider-gem"></div><div class="divider-line"></div></div>
+  </div>
+
+  <div class="deck-section">
+    <div class="section-label">选择牌组</div>
+    <div class="deck-grid" id="deckGrid"></div>
+  </div>
+
+  <div id="subdeckArea" style="display:none; margin-bottom:16px;">
+    <div class="section-label">选择子牌组</div>
+    <div class="subdeck-tabs" id="subdeckTabs"></div>
+  </div>
+
+  <div class="controls">
+    <div class="count-control">
+      <span class="count-label">抽取张数</span>
+      <div class="count-btns">
+        <button class="count-btn" onclick="changeCount(-1)">−</button>
+        <span class="count-display" id="countDisplay">3</span>
+        <button class="count-btn" onclick="changeCount(1)">+</button>
+      </div>
+    </div>
+    <button class="shuffle-btn" onclick="shuffleDeck()">⟳ 洗牌</button>
+    <button class="reset-btn" onclick="resetCards()">重置</button>
+  </div>
+
+  <div class="card-area">
+    <div class="card-hint" id="cardHint">请选择牌组后洗牌，再从下方牌阵中翻开你选择的牌</div>
+    <div class="cards-row" id="cardsRow"></div>
+  </div>
+
+  <div class="divider" style="margin-bottom:18px;"><div class="divider-line"></div><div class="divider-gem"></div><div class="divider-line"></div></div>
+
+  <div class="result-panel">
+    <div class="result-empty" id="resultEmpty">翻开牌后，此处将显示牌义解读</div>
+    <div id="resultHeader" style="display:none;" class="result-header">⟡ 牌义解读 ⟡</div>
+    <div class="result-cards" id="resultCards"></div>
+  </div>
+</div>
+
+<script>
+// ── 大阿尔卡纳 22张 ──
+const MAJOR = [
+  {num:'0',name:'愚者',sym:'☀',suit:'大阿尔卡纳',keywords:'新旅程·天真·冒险',meaning:'新的开始，充满可能性，无畏前行，保持好奇与开放。'},
+  {num:'I',name:'魔法师',sym:'⚡',suit:'大阿尔卡纳',keywords:'意志·技能·创造',meaning:'你拥有实现目标所需的全部工具，专注意志力与行动力。'},
+  {num:'II',name:'女祭司',sym:'☽',suit:'大阿尔卡纳',keywords:'直觉·神秘·内知',meaning:'倾听内心深处的声音，神秘知识正等待被揭示。'},
+  {num:'III',name:'女皇',sym:'♀',suit:'大阿尔卡纳',keywords:'丰饶·自然·母性',meaning:'创造力旺盛，物质丰裕，与自然和生命的力量连接。'},
+  {num:'IV',name:'皇帝',sym:'♂',suit:'大阿尔卡纳',keywords:'权威·秩序·稳定',meaning:'建立结构与秩序，领导力与控制力，父性权威的力量。'},
+  {num:'V',name:'教皇',sym:'☩',suit:'大阿尔卡纳',keywords:'传统·信仰·指引',meaning:'寻求精神导师，遵循传统智慧，在信仰中寻找答案。'},
+  {num:'VI',name:'恋人',sym:'♡',suit:'大阿尔卡纳',keywords:'爱·选择·结合',meaning:'重要的选择与承诺，人际关系与价值观的考量。'},
+  {num:'VII',name:'战车',sym:'◎',suit:'大阿尔卡纳',keywords:'胜利·意志·前进',meaning:'通过自律和决心克服障碍，掌控前行的方向。'},
+  {num:'VIII',name:'力量',sym:'∞',suit:'大阿尔卡纳',keywords:'勇气·耐心·内力',meaning:'以温柔与耐心征服内心的野性，真正的力量来自内在。'},
+  {num:'IX',name:'隐士',sym:'🕯',suit:'大阿尔卡纳',keywords:'独处·反思·智慧',meaning:'向内寻求，在宁静中获得智慧，独行者的洞见。'},
+  {num:'X',name:'命运之轮',sym:'⊕',suit:'大阿尔卡纳',keywords:'命运·循环·转机',meaning:'生命的轮回，命运的转折，把握变化中的机遇。'},
+  {num:'XI',name:'正义',sym:'⚖',suit:'大阿尔卡纳',keywords:'公平·真理·因果',meaning:'因果法则，寻求平衡与公正，诚实面对自己。'},
+  {num:'XII',name:'倒吊人',sym:'⌀',suit:'大阿尔卡纳',keywords:'等待·牺牲·新视角',meaning:'暂停与等待，从不同角度看问题，有意义的牺牲。'},
+  {num:'XIII',name:'死神',sym:'⌛',suit:'大阿尔卡纳',keywords:'转变·终结·重生',meaning:'一个阶段的结束，为新生让路，蜕变与重生的力量。'},
+  {num:'XIV',name:'节制',sym:'◈',suit:'大阿尔卡纳',keywords:'平衡·调和·耐心',meaning:'寻求中道与平衡，耐心整合不同元素，温和地前进。'},
+  {num:'XV',name:'恶魔',sym:'⛧',suit:'大阿尔卡纳',keywords:'束缚·执念·物质',meaning:'审视内心的恐惧与执念，识别限制你的枷锁。'},
+  {num:'XVI',name:'高塔',sym:'⚑',suit:'大阿尔卡纳',keywords:'突变·崩塌·启示',meaning:'突如其来的变化，旧有结构的瓦解，被迫觉醒。'},
+  {num:'XVII',name:'星星',sym:'✦',suit:'大阿尔卡纳',keywords:'希望·疗愈·灵感',meaning:'黑暗后的曙光，希望与信念，宇宙的恩赐与疗愈。'},
+  {num:'XVIII',name:'月亮',sym:'☾',suit:'大阿尔卡纳',keywords:'幻象·潜意识·迷惘',meaning:'潜意识的领域，面对恐惧与幻象，穿越迷雾找到真相。'},
+  {num:'XIX',name:'太阳',sym:'☀',suit:'大阿尔卡纳',keywords:'成功·活力·喜悦',meaning:'清晰、活力与喜悦，成功与成就，生命力的绽放。'},
+  {num:'XX',name:'审判',sym:'☆',suit:'大阿尔卡纳',keywords:'觉醒·召唤·救赎',meaning:'内心的觉醒与召唤，反思过去，准备好蜕变重生。'},
+  {num:'XXI',name:'世界',sym:'◉',suit:'大阿尔卡纳',keywords:'圆满·成就·整合',meaning:'旅程的圆满完成，成就与整合，迈向新循环的前夕。'},
+];
+
+// ── 小阿尔卡纳生成器（四个花色各14张）──
+function makeMinor(suit, suitZh, sym, color, meanings) {
+  const pips = [
+    {n:'A',zh:'Ace',kw:'新开始·潜力·种子'},
+    {n:'2',zh:'二',kw:'平衡·选择·等待'},
+    {n:'3',zh:'三',kw:'成长·合作·扩展'},
+    {n:'4',zh:'四',kw:'稳固·休息·巩固'},
+    {n:'5',zh:'五',kw:'冲突·变化·挑战'},
+    {n:'6',zh:'六',kw:'和谐·给予·流动'},
+    {n:'7',zh:'七',kw:'评估·勇气·坚持'},
+    {n:'8',zh:'八',kw:'速度·行动·变革'},
+    {n:'9',zh:'九',kw:'成熟·智慧·接近'},
+    {n:'10',zh:'十',kw:'完成·重负·圆满'},
+    {n:'P',zh:'侍从',kw:'消息·学习·好奇'},
+    {n:'Kn',zh:'骑士',kw:'行动·冒险·热情'},
+    {n:'Q',zh:'皇后',kw:'养育·创造·直觉'},
+    {n:'K',zh:'国王',kw:'掌控·权威·成熟'},
+  ];
+  return pips.map((p,i) => ({
+    num: p.n,
+    name: `${suitZh}${p.zh}`,
+    sym,
+    suit: suitZh,
+    suitEn: suit,
+    color,
+    keywords: p.kw,
+    meaning: meanings[i],
+  }));
+}
+
+const WANDS = makeMinor('Wands','权杖','🔥','#c47820',[
+  '新的热情与灵感涌现，一个充满生命力的新开始。',
+  '站在十字路口，权衡两个方向，规划未来的旅程。',
+  '初步成果显现，扩展视野，与志同道合者合作。',
+  '庆祝阶段性成功，享受稳定的喜悦，为下一步积蓄力量。',
+  '竞争与冲突来临，坚守立场，化压力为动力。',
+  '慷慨地分享成果，和谐的能量流动，给予带来快乐。',
+  '勇敢捍卫自己的立场，在挑战中展现真正的勇气。',
+  '快速的行动与改变，事情加速推进，把握节奏。',
+  '历经考验，接近终点，智慧与韧性的积累。',
+  '沉重的负担压肩，完成与结束，准备放下前行。',
+  '充满好奇的年轻心态，新消息带来新的可能性。',
+  '充满热情地冲向目标，行动力十足的冒险精神。',
+  '温暖而充满创造力，用爱与热情滋养周围的人。',
+  '成熟的领导力，用远见与激情掌控局面，激励他人。',
+]);
+
+const CUPS = makeMinor('Cups','圣杯','💧','#2060c4',[
+  '情感的新开始，爱意涌动，直觉的礼物正在开启。',
+  '两颗心的连接，相互吸引，关系的平衡与和谐。',
+  '喜庆时刻，与朋友共庆，情感的丰盛与喜悦。',
+  '情感倦怠，需要休整，也许有新机会正在出现。',
+  '失落与悲伤，情感的失去，但转机已在背后酝酿。',
+  '温暖的回忆与怀旧，过去的美好，纯真的重现。',
+  '沉浸于幻想，面临选择，理想与现实的权衡。',
+  '放弃执著，转身寻找更深层的满足与意义。',
+  '梦想成真前夕，内心的满足，等待中的幸福感。',
+  '情感的圆满，家庭的幸福，长久满足的顶峰。',
+  '充满创意与感性，直觉敏锐，带来情感方面的消息。',
+  '浪漫而理想化，追求情感的完美，容易沉浸其中。',
+  '深沉的情感智慧，以爱与直觉理解他人，富有同情心。',
+  '情感成熟，以平静与温柔掌握关系，慷慨地给予。',
+]);
+
+const SWORDS = makeMinor('Swords','宝剑','⚔','#5a90c4',[
+  '思想的突破，清晰的开始，用理性迎接新局面。',
+  '艰难的决定悬而未决，暂时回避，内心寻求平静。',
+  '心碎与悲伤，痛苦的真相，但接受才能疗愈。',
+  '休息与恢复，从紧张中退出，静默中积累力量。',
+  '不公平的冲突，狡猾的胜利，审视自己的动机。',
+  '离开困境，痛苦的过渡，向更平静的地方前行。',
+  '黑夜中的恐惧，过度思虑，焦虑放大了真实的困难。',
+  '感到被困，但其实束缚来自内心，行动可以解脱。',
+  '噩梦与内疚，残酷的自我批判，需要自我宽恕。',
+  '危机的顶点，旧有秩序的终结，痛苦带来蜕变。',
+  '敏锐的观察力，追求真相，带来重要信息的使者。',
+  '急切而冲动，以智慧行动，小心言辞的锋利。',
+  '清晰的判断力，以理性与公正处理复杂的情况。',
+  '以思维掌控世界，权威的决策者，清醒而有力。',
+]);
+
+const PENTACLES = makeMinor('Pentacles','星币','⭐','#c4a020',[
+  '物质新机遇，财富的种子，实际行动带来丰收。',
+  '灵活平衡多项事务，适应变化，轻盈地应对起伏。',
+  '技艺与工作的成果，团队合作，专业认可。',
+  '守护财富，也许过于保守，学会适当分享。',
+  '物质困难，但并非绝境，寻求帮助与社群支持。',
+  '慷慨地分享，给予与接受的平衡，善意的流动。',
+  '耐心投资未来，长期眼光，辛勤耕耘的智慧。',
+  '专注与勤奋，精益求精，持续提升技能与成果。',
+  '独立与物质满足，享受稳定生活，身心健康。',
+  '长期努力的丰收，家族财富，传承与遗产的喜悦。',
+  '踏实学习，专注于实际技能，渴望成长的年轻灵魂。',
+  '稳步而可靠地推进，用耐心和毅力走向目标。',
+  '丰盛而务实，照料他人的物质需求，大地母亲的能量。',
+  '商业的成功，物质世界的掌控，稳健而慷慨的领袖。',
+]);
+
+// ── 其他牌组 ──
+const ORACLE_STARS = {
+  id:'oracle-stars', icon:'⭐', name:'星谀神谀牌', nameEn:'Star Oracle', count:36, allowReversed:false,
+  subDecks: null,
+  cards: [
+    {num:'1',name:'白羊星',sym:'♈',suit:'星谀',keywords:'勇气·先锋·行动',meaning:'是时候迈出第一步了，勇敢地开创新局面。'},
+    {num:'2',name:'金牛星',sym:'♉',suit:'星谀',keywords:'稳固·丰收·感官',meaning:'享受当下的稳定，注重物质与感官的满足。'},
+    {num:'3',name:'双子星',sym:'♊',suit:'星谀',keywords:'沟通·好奇·变化',meaning:'保持开放的心态，多角度看待问题，沟通是关键。'},
+    {num:'4',name:'巨蟹星',sym:'♋',suit:'星谀',keywords:'情感·家园·保护',meaning:'回归内心深处，珍视家人与情感连接。'},
+    {num:'5',name:'狮子星',sym:'♌',suit:'星谀',keywords:'光芒·自信·创意',meaning:'展现你真实的自我，你的光芒值得被看见。'},
+    {num:'6',name:'处女星',sym:'♍',suit:'星谀',keywords:'分析·服务·细节',meaning:'关注细节，通过服务他人找到意义与满足。'},
+    {num:'7',name:'天秤星',sym:'♎',suit:'星谀',keywords:'和谐·美感·关系',meaning:'在关系中寻求平衡，美与和谐是你的追求。'},
+    {num:'8',name:'天蝎星',sym:'♏',suit:'星谀',keywords:'转化·深度·神秘',meaning:'深入探索内心，转化是你最大的力量。'},
+    {num:'9',name:'射手星',sym:'♐',suit:'星谀',keywords:'自由·哲学·冒险',meaning:'扩展视野，追求更大的真理与自由。'},
+    {num:'10',name:'摩羯星',sym:'♑',suit:'星谀',keywords:'雄心·纪律·成就',meaning:'坚定目标，用耐心和努力攀登人生高峰。'},
+    {num:'11',name:'水瓶星',sym:'♒',suit:'星谀',keywords:'革新·人道·独特',meaning:'拥抱你的独特性，用创新思维改变世界。'},
+    {num:'12',name:'双鱼星',sym:'♓',suit:'星谀',keywords:'梦想·同情·灵性',meaning:'相信你的直觉，在梦境与灵性中寻找答案。'},
+    {num:'13',name:'北极星',sym:'★',suit:'星谀',keywords:'方向·希望·指引',meaning:'你的目标就在北方，保持方向，不要迷失。'},
+    {num:'14',name:'晨星',sym:'✦',suit:'星谀',keywords:'觉醒·新生·可能',meaning:'新的一天开始了，带着新的可能性。'},
+    {num:'15',name:'暮星',sym:'✧',suit:'星谀',keywords:'反思·完成·平静',meaning:'今日已完成，在宁静中反思收获。'},
+    {num:'16',name:'流星',sym:'☄',suit:'星谀',keywords:'愿望·机遇·短暂',meaning:'机会稍纵即逝，把握当下许下心愿。'},
+    {num:'17',name:'月神',sym:'☽',suit:'星谀',keywords:'循环·情感·潮汐',meaning:'顺应自然的节律，情感如潮水般涌动。'},
+    {num:'18',name:'日神',sym:'☀',suit:'星谀',keywords:'能量·荣耀·生命',meaning:'太阳给予你无限能量，勇敢绽放生命之光。'},
+    {num:'19',name:'银河',sym:'✶',suit:'星谀',keywords:'无限·宇宙·整体',meaning:'你是宇宙的一部分，一切皆相连。'},
+    {num:'20',name:'彗星',sym:'☄',suit:'星谀',keywords:'改变·轨迹·影响',meaning:'你的出现将带来深刻的改变与影响。'},
+    {num:'21',name:'星云',sym:'◎',suit:'星谀',keywords:'孕育·潜能·未成形',meaning:'新事物正在酝酿中，给它时间和空间成长。'},
+    {num:'22',name:'黑洞',sym:'◉',suit:'星谀',keywords:'深渊·吸引·未知',meaning:'不要害怕深渊，那里隐藏着巨大的力量。'},
+    {num:'23',name:'白矮星',sym:'◇',suit:'星谀',keywords:'密集·智慧·浓缩',meaning:'少即是多，把精华浓缩，智慧已达顶峰。'},
+    {num:'24',name:'脉冲星',sym:'⊕',suit:'星谀',keywords:'节奏·信号·规律',meaning:'找到生命的节奏，你的信号正在传递。'},
+    {num:'25',name:'超新星',sym:'✸',suit:'星谀',keywords:'爆发·转化·辉煌',meaning:'蓄积已久的能量即将爆发，迎接辉煌。'},
+    {num:'26',name:'仙女座',sym:'♀',suit:'星谀',keywords:'女性·美丽·链接',meaning:'连接内在的女性力量，美丽来自真实。'},
+    {num:'27',name:'猎户座',sym:'♂',suit:'星谀',keywords:'男性·追求·力量',meaning:'激活内在的猎手精神，勇敢追求目标。'},
+    {num:'28',name:'天琴座',sym:'♩',suit:'星谀',keywords:'音乐·和谐·艺术',meaning:'聆听灵魂的音乐，用创意表达内心。'},
+    {num:'29',name:'大熊座',sym:'⊞',suit:'星谀',keywords:'保护·力量·家族',meaning:'守护重要的人和事，力量来自爱。'},
+    {num:'30',name:'仙后座',sym:'♕',suit:'星谀',keywords:'女王·权力·优雅',meaning:'站在你的王座上，用优雅掌握力量。'},
+    {num:'31',name:'天鹅座',sym:'⌣',suit:'星谀',keywords:'优雅·蜕变·诗意',meaning:'美丽的蜕变正在发生，用优雅面对一切。'},
+    {num:'32',name:'天蝎星',sym:'⚔',suit:'星谀',keywords:'深度·力量·蜕变',meaning:'深入水面之下，找到真正的力量所在。'},
+    {num:'33',name:'飞马座',sym:'⌖',suit:'星谀',keywords:'飞翔·灵感·自由',meaning:'乘着灵感的翅膀，飞向梦想的天空。'},
+    {num:'34',name:'天龙座',sym:'✺',suit:'星谀',keywords:'智慧·守护·古老',meaning:'古老的智慧在守护你，信任这份力量。'},
+    {num:'35',name:'凤凰座',sym:'⟁',suit:'星谀',keywords:'重生·火焰·永恒',meaning:'在灰烬中重生，你的火焰永不熄灭。'},
+    {num:'36',name:'宇宙蛋',sym:'◉',suit:'星谀',keywords:'创造·起源·一切',meaning:'你是创造者，一切皆从你的意念开始。'},
+  ]
+};
+
+const RUNE = {
+  id:'rune', icon:'ᚠ', name:'古北欧卢恩文', nameEn:'Elder Futhark', count:24, allowReversed:true,
+  subDecks: null,
+  cards: [
+    {num:'ᚠ',name:'费胡',sym:'ᚠ',suit:'卢恩',keywords:'财富·家畜·繁荣',meaning:'财富与丰盛将至，注意分享与感恩。'},
+    {num:'ᚢ',name:'乌鲁兹',sym:'ᚢ',suit:'卢恩',keywords:'力量·野牛·健康',meaning:'原始的力量与生命力，健康与活力的象征。'},
+    {num:'ᚦ',name:'萨里沙兹',sym:'ᚦ',suit:'卢恩',keywords:'刺·保护·力量',meaning:'面对挑战的力量，保护自己免受伤害。'},
+    {num:'ᚨ',name:'安苏兹',sym:'ᚨ',suit:'卢恩',keywords:'信息·神灵·沟通',meaning:'聆听神明的指引，重要信息即将传来。'},
+    {num:'ᚱ',name:'拉丁',sym:'ᚱ',suit:'卢恩',keywords:'旅程·车轮·节奏',meaning:'生命的旅程正在展开，保持前进的节奏。'},
+    {num:'ᚲ',name:'肯纳兹',sym:'ᚲ',suit:'卢恩',keywords:'火炬·知识·启蒙',meaning:'知识之光照亮前路，创造力被点燃。'},
+    {num:'ᚷ',name:'吉博',sym:'ᚷ',suit:'卢恩',keywords:'礼物·慷慨·交换',meaning:'给予与接受的平衡，礼物带来连接。'},
+    {num:'ᚹ',name:'旺约',sym:'ᚹ',suit:'卢恩',keywords:'喜悦·和谐·成功',meaning:'和谐与喜悦的能量，成功与满足感。'},
+    {num:'ᚺ',name:'哈加拉兹',sym:'ᚺ',suit:'卢恩',keywords:'冰雹·混乱·自然',meaning:'不可控的力量，接受自然的考验与洗礼。'},
+    {num:'ᚾ',name:'诺提兹',sym:'ᚾ',suit:'卢恩',keywords:'需要·约束·命运',meaning:'认清真正的需求，在约束中寻找自由。'},
+    {num:'ᛁ',name:'伊萨',sym:'ᛁ',suit:'卢恩',keywords:'冰·静止·沉思',meaning:'一切暂停的时刻，在静止中沉思与内省。'},
+    {num:'ᛃ',name:'亚拉',sym:'ᛃ',suit:'卢恩',keywords:'收获·年轮·循环',meaning:'努力之后的收获，生命的循环规律。'},
+    {num:'ᛇ',name:'伊瓦兹',sym:'ᛇ',suit:'卢恩',keywords:'紫衫·坚韧·转化',meaning:'在死亡与重生之间，找到坚韧的力量。'},
+    {num:'ᛈ',name:'佩尔索',sym:'ᛈ',suit:'卢恩',keywords:'命运·神秘·游戏',meaning:'命运的游戏，接受未知，在神秘中前行。'},
+    {num:'ᛉ',name:'艾尔哈兹',sym:'ᛉ',suit:'卢恩',keywords:'麋鹿·保护·防御',meaning:'强大的保护力量环绕，守护你的安全。'},
+    {num:'ᛊ',name:'索维洛',sym:'ᛊ',suit:'卢恩',keywords:'太阳·胜利·能量',meaning:'太阳的胜利能量，光明驱散黑暗。'},
+    {num:'ᛏ',name:'提瓦兹',sym:'ᛏ',suit:'卢恩',keywords:'战士·正义·牺牲',meaning:'为正义而战，勇敢的牺牲带来最终胜利。'},
+    {num:'ᛒ',name:'伯卡诺',sym:'ᛒ',suit:'卢恩',keywords:'桦树·新生·成长',meaning:'新的开始与成长，如桦树般生机勃勃。'},
+    {num:'ᛖ',name:'埃瓦兹',sym:'ᛖ',suit:'卢恩',keywords:'马·移动·进步',meaning:'快速的进展与变化，与伙伴携手前行。'},
+    {num:'ᛗ',name:'曼纳兹',sym:'ᛗ',suit:'卢恩',keywords:'人类·自我·理性',meaning:'认识你自己，理性与人性的本质。'},
+    {num:'ᛚ',name:'拉戈兹',sym:'ᛚ',suit:'卢恩',keywords:'水·流动·潜意识',meaning:'顺流而行，聆听潜意识的深层智慧。'},
+    {num:'ᛜ',name:'英瓦兹',sym:'ᛜ',suit:'卢恩',keywords:'英格威·生育·和平',meaning:'内在的和平与丰饶，种子已种下。'},
+    {num:'ᛞ',name:'达加兹',sym:'ᛞ',suit:'卢恩',keywords:'黎明·突破·清晰',meaning:'黎明前的突破，清晰如白昼般降临。'},
+    {num:'ᛟ',name:'奥西拉',sym:'ᛟ',suit:'卢恩',keywords:'遗产·传承·归属',meaning:'你的根与来处，传承的力量与归属感。'},
+  ]
+};
+
+const LENORMAND = {
+  id:'lenormand', icon:'🃏', name:'雷诺曼牌', nameEn:'Lenormand', count:36, allowReversed:false,
+  subDecks: null,
+  cards: [
+    {num:'1',name:'骑士',sym:'♞',suit:'雷诺曼',keywords:'消息·速度·来访',meaning:'好消息即将到来，有人快速向你靠近。'},
+    {num:'2',name:'三叶草',sym:'☘',suit:'雷诺曼',keywords:'幸运·小确幸·机遇',meaning:'小小的好运降临，把握眼前的机会。'},
+    {num:'3',name:'船',sym:'⛵',suit:'雷诺曼',keywords:'旅行·冒险·贸易',meaning:'旅程与冒险，生意或关系的开始。'},
+    {num:'4',name:'房屋',sym:'⌂',suit:'雷诺曼',keywords:'家·稳定·传统',meaning:'家庭与稳定，回归传统与基础。'},
+    {num:'5',name:'树',sym:'♧',suit:'雷诺曼',keywords:'健康·生长·根基',meaning:'健康与缓慢成长，生命力的根基稳固。'},
+    {num:'6',name:'乌云',sym:'☁',suit:'雷诺曼',keywords:'阴影·不确定·混乱',meaning:'暂时的阴霾，不确定性正在消散。'},
+    {num:'7',name:'蛇',sym:'☿',suit:'雷诺曼',keywords:'欺骗·复杂·诡计',meaning:'小心身边的复杂关系，有人可能不诚实。'},
+    {num:'8',name:'棺木',sym:'✝',suit:'雷诺曼',keywords:'结束·疾病·转变',meaning:'某事即将结束，为新的开始让路。'},
+    {num:'9',name:'花束',sym:'✿',suit:'雷诺曼',keywords:'礼物·友谊·优雅',meaning:'美好的礼物与友谊，优雅地接受爱意。'},
+    {num:'10',name:'镰刀',sym:'⚔',suit:'雷诺曼',keywords:'危险·决断·收割',meaning:'小心意外的危险，同时也是收获的时刻。'},
+    {num:'11',name:'鞭打',sym:'✗',suit:'雷诺曼',keywords:'争吵·重复·纪律',meaning:'反复出现的问题，需要自律与坚持。'},
+    {num:'12',name:'鸟',sym:'♩',suit:'雷诺曼',keywords:'紧张·谈话·双重',meaning:'令人焦虑的谈话，成双成对的事物。'},
+    {num:'13',name:'孩子',sym:'♤',suit:'雷诺曼',keywords:'新开始·天真·小事',meaning:'全新的开始，以天真的眼光看待事物。'},
+    {num:'14',name:'狐狸',sym:'⊗',suit:'雷诺曼',keywords:'狡猾·工作·谨慎',meaning:'注意工作中的欺骗，保持机警与谨慎。'},
+    {num:'15',name:'熊',sym:'⊕',suit:'雷诺曼',keywords:'力量·权威·财务',meaning:'强大的力量与权威，财务状况稳健。'},
+    {num:'16',name:'星星',sym:'★',suit:'雷诺曼',keywords:'希望·成功·指引',meaning:'希望之星闪耀，成功与美好的指引。'},
+    {num:'17',name:'鹳鸟',sym:'✈',suit:'雷诺曼',keywords:'变化·旅行·改变',meaning:'重大的变化与迁移，积极拥抱改变。'},
+    {num:'18',name:'狗',sym:'♣',suit:'雷诺曼',keywords:'忠诚·友谊·信任',meaning:'忠实的朋友与伙伴，值得信任的关系。'},
+    {num:'19',name:'高塔',sym:'⌖',suit:'雷诺曼',keywords:'孤独·官方·权力',meaning:'官方机构与权力，独处与自我反省。'},
+    {num:'20',name:'花园',sym:'⊞',suit:'雷诺曼',keywords:'社交·公众·聚会',meaning:'公众场合与社交活动，人际关系繁荣。'},
+    {num:'21',name:'山峰',sym:'⋀',suit:'雷诺曼',keywords:'障碍·挑战·延误',meaning:'前方有障碍，但山总是可以翻越的。'},
+    {num:'22',name:'十字路',sym:'⊢',suit:'雷诺曼',keywords:'选择·决定·多路',meaning:'面临重要的选择，慎重做出决定。'},
+    {num:'23',name:'老鼠',sym:'⊖',suit:'雷诺曼',keywords:'损失·侵蚀·焦虑',meaning:'某些东西正在流失，注意资源的消耗。'},
+    {num:'24',name:'心',sym:'♡',suit:'雷诺曼',keywords:'爱·感情·幸福',meaning:'爱情与幸福，来自心灵的真诚感受。'},
+    {num:'25',name:'指环',sym:'◎',suit:'雷诺曼',keywords:'承诺·合同·关系',meaning:'重要的承诺与约定，关系的绑定与合作。'},
+    {num:'26',name:'书',sym:'⊟',suit:'雷诺曼',keywords:'秘密·知识·学习',meaning:'隐藏的知识与秘密，学习是关键。'},
+    {num:'27',name:'信件',sym:'✉',suit:'雷诺曼',keywords:'文件·消息·书写',meaning:'重要的书面消息或文件即将到来。'},
+    {num:'28',name:'男人',sym:'♂',suit:'雷诺曼',keywords:'男性·男友·伴侣',meaning:'生命中重要的男性人物，伴侣或父亲。'},
+    {num:'29',name:'女人',sym:'♀',suit:'雷诺曼',keywords:'女性·女友·伴侣',meaning:'生命中重要的女性人物，伴侣或母亲。'},
+    {num:'30',name:'百合',sym:'♞',suit:'雷诺曼',keywords:'纯洁·和谐·老年',meaning:'纯洁与和谐，与年长者有关的事物。'},
+    {num:'31',name:'太阳',sym:'☼',suit:'雷诺曼',keywords:'成功·能量·喜悦',meaning:'巨大的成功与能量，喜悦如阳光普照。'},
+    {num:'32',name:'月亮',sym:'☽',suit:'雷诺曼',keywords:'荣誉·直觉·浪漫',meaning:'荣誉与认可，浪漫与情感的深度。'},
+    {num:'33',name:'钥匙',sym:'⚷',suit:'雷诺曼',keywords:'解决·开启·重要',meaning:'重要的解决方案，门正在为你打开。'},
+    {num:'34',name:'鱼',sym:'⚶',suit:'雷诺曼',keywords:'财富·流动·事业',meaning:'财务的丰盛，事业与商业的成功。'},
+    {num:'35',name:'锚',sym:'⚓',suit:'雷诺曼',keywords:'稳定·坚持·持久',meaning:'坚定的稳定性与持久力，坚持到底。'},
+    {num:'36',name:'十字架',sym:'✚',suit:'雷诺曼',keywords:'命运·信仰·负担',meaning:'命运的重量，通过信仰找到承担的力量。'},
+  ]
+};
+
+// ── 牌组配置 ──
+const DECKS = [
+  {
+    id: 'tarot-full',
+    icon: '🌙',
+    name: '完整塔罗牌',
+    nameEn: 'Full Tarot Deck',
+    count: 78,
+    allowReversed: true,
+    hasSubDecks: true,
+    subDecks: [
+      { id: 'all', label: '全部 78张', cards: [...MAJOR, ...WANDS, ...CUPS, ...SWORDS, ...PENTACLES] },
+      { id: 'major', label: '大阿尔卡纳 22张', cards: MAJOR },
+      { id: 'minor', label: '小阿尔卡纳 56张', cards: [...WANDS, ...CUPS, ...SWORDS, ...PENTACLES] },
+      { id: 'wands', label: '🔥 权杖 14张', cards: WANDS },
+      { id: 'cups', label: '💧 圣杯 14张', cards: CUPS },
+      { id: 'swords', label: '⚔ 宝剑 14张', cards: SWORDS },
+      { id: 'pentacles', label: '⭐ 星币 14张', cards: PENTACLES },
+    ]
+  },
+  ORACLE_STARS,
+  RUNE,
+  LENORMAND,
+];
+
+let selectedDeck = DECKS[0];
+let selectedSubDeck = DECKS[0].subDecks[0];
+let drawCount = 3;
+let shuffledCards = [];
+let flippedCards = [];
+
+// 初始化星星背景
+function initStars() {
+  const stars = document.getElementById('stars');
+  const count = 150;
+  
+  for (let i = 0; i < count; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    
+    // 随机位置
+    star.style.left = `${Math.random() * 100}%`;
+    star.style.top = `${Math.random() * 100}%`;
+    
+    // 随机大小
+    const size = Math.random() * 2 + 0.5;
+    star.style.width = `${size}px`;
+    star.style.height = `${size}px`;
+    
+    // 随机动画时长
+    star.style.animationDuration = `${Math.random() * 5 + 3}s`;
+    
+    // 随机动画延迟
+    star.style.animationDelay = `${Math.random() * 5}s`;
+    
+    stars.appendChild(star);
+  }
+}
+
+// 初始化牌组选择
+function initDeckSelection() {
+  const deckGrid = document.getElementById('deckGrid');
+  
+  DECKS.forEach(deck => {
+    const btn = document.createElement('div');
+    btn.className = `deck-btn ${deck.id === selectedDeck.id ? 'active' : ''}`;
+    btn.dataset.deckId = deck.id;
+    
+    btn.innerHTML = `
+      <span class="deck-icon">${deck.icon}</span>
+      <span class="deck-name">${deck.name}</span>
+      <span class="deck-count">${deck.count} 张</span>
+    `;
+    
+    btn.addEventListener('click', () => selectDeck(deck));
+    deckGrid.appendChild(btn);
+  });
+  
+  // 初始化子牌组
+  if (selectedDeck.hasSubDecks) {
+    initSubDeckTabs();
+  }
+}
+
+// 选择牌组
+function selectDeck(deck) {
+  selectedDeck = deck;
+  
+  // 更新按钮状态
+  document.querySelectorAll('.deck-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.deckId === deck.id);
+  });
+  
+  // 显示/隐藏子牌组
+  const subdeckArea = document.getElementById('subdeckArea');
+  if (deck.hasSubDecks) {
+    subdeckArea.style.display = 'block';
+    selectedSubDeck = deck.subDecks[0];
+    initSubDeckTabs();
+  } else {
+    subdeckArea.style.display = 'none';
+  }
+  
+  // 重置卡牌
+  resetCards();
+}
+
+// 初始化子牌组标签
+function initSubDeckTabs() {
+  const subdeckTabs = document.getElementById('subdeckTabs');
+  subdeckTabs.innerHTML = '';
+  
+  selectedDeck.subDecks.forEach(subdeck => {
+    const tab = document.createElement('div');
+    tab.className = `subdeck-tab ${subdeck.id === selectedSubDeck.id ? 'active' : ''}`;
+    tab.dataset.subdeckId = subdeck.id;
+    tab.textContent = subdeck.label;
+    
+    tab.addEventListener('click', () => {
+      selectedSubDeck = subdeck;
+      document.querySelectorAll('.subdeck-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.subdeckId === subdeck.id);
+      });
+      resetCards();
+    });
+    
+    subdeckTabs.appendChild(tab);
+  });
+}
+
+// 改变抽取数量
+function changeCount(amount) {
+  const newCount = drawCount + amount;
+  if (newCount >= 1 && newCount <= 10) {
+    drawCount = newCount;
+    document.getElementById('countDisplay').textContent = drawCount;
+    resetCards();
+  }
+}
+
+// 洗牌
+function shuffleDeck() {
+  // 获取当前选中的牌组
+  const cards = selectedDeck.hasSubDecks ? selectedSubDeck.cards : selectedDeck.cards;
+  
+  if (cards.length === 0) return;
+  
+  // 显示洗牌动画
+  const shuffleOverlay = document.getElementById('shuffleOverlay');
+  shuffleOverlay.classList.add('active');
+  
+  // 模拟洗牌延迟
+  setTimeout(() => {
+    // 洗牌算法
+    shuffledCards = [...cards].sort(() => Math.random() - 0.5);
+    
+    // 截取需要的数量
+    shuffledCards = shuffledCards.slice(0, drawCount);
+    
+    // 随机反转牌（如果允许）
+    if (selectedDeck.allowReversed) {
+      shuffledCards = shuffledCards.map(card => ({
+        ...card,
+        reversed: Math.random() > 0.5
+      }));
+    } else {
+      shuffledCards = shuffledCards.map(card => ({ ...card, reversed: false }));
+    }
+    
+    // 生成卡牌界面
+    renderCards();
+    
+    // 隐藏洗牌动画
+    shuffleOverlay.classList.remove('active');
+    
+    // 更新提示
+    document.getElementById('cardHint').style.display = 'none';
+  }, 1500);
+}
+
+// 渲染卡牌
+function renderCards() {
+  const cardsRow = document.getElementById('cardsRow');
+  cardsRow.innerHTML = '';
+  
+  shuffledCards.forEach((card, index) => {
+    const cardWrapper = document.createElement('div');
+    cardWrapper.className = 'card-wrapper';
+    cardWrapper.dataset.index = index;
+    
+    // 卡牌背面SVG
+    const cardBackSvg = `
+      <svg viewBox="0 0 100 170" class="card-back-svg">
+        <rect width="100" height="170" rx="9" ry="9" fill="none" stroke="#3a2f20" stroke-width="1"/>
+        <circle cx="50" cy="85" r="30" fill="none" stroke="#d4af5a22" stroke-width="1"/>
+        <circle cx="50" cy="85" r="20" fill="none" stroke="#d4af5a11" stroke-width="1"/>
+        <path d="M50,40 L50,130 M20,85 L80,85" stroke="#d4af5a11" stroke-width="1"/>
+        <path d="M50,20 L50,30 M50,140 L50,150 M20,30 L30,40 M70,30 L80,40 M20,130 L30,140 M70,130 L80,140" stroke="#d4af5a22" stroke-width="1"/>
+      </svg>
+    `;
+    
+    // 卡牌正面背景色
+    const cardColor = card.color || '#1a1029';
+    
+    cardWrapper.innerHTML = `
+      <div class="card-inner">
+        <div class="card-back">${cardBackSvg}</div>
+        <div class="card-face" style="background: ${cardColor};">
+          <div class="card-face-bg" style="background: radial-gradient(circle at center, rgba(212,175,90,0.1) 0%, transparent 70%);"></div>
+          <div class="card-face-content">
+            <div class="card-corner">${card.num}</div>
+            <div class="card-corner br">${card.num}</div>
+            <div class="card-number">${card.num}</div>
+            <div class="card-symbol">${card.sym}</div>
+            <div class="card-title">${card.name}</div>
+            <div class="card-suit-badge">${card.suit}</div>
+            <div class="card-divider"></div>
+            <div class="card-keywords">${card.keywords}</div>
+            ${card.reversed ? '<div class="card-reversed-badge">逆位</div>' : ''}
+          </div>
+        </div>
+      </div>
+    `;
+    
+    // 翻牌事件
+    cardWrapper.addEventListener('click', () => flipCard(index));
+    cardsRow.appendChild(cardWrapper);
+  });
+}
+
+// 翻牌
+function flipCard(index) {
+  const cardWrapper = document.querySelector(`.card-wrapper[data-index="${index}"]`);
+  if (!cardWrapper) return;
+  
+  // 翻转卡牌
+  cardWrapper.classList.add('flipped');
+  
+  // 添加到已翻牌列表
+  if (!flippedCards.includes(index)) {
+    flippedCards.push(index);
+  }
+  
+  // 更新解读结果
+  updateResults();
+}
+
+// 更新解读结果
+function updateResults() {
+  const resultEmpty = document.getElementById('resultEmpty');
+  const resultHeader = document.getElementById('resultHeader');
+  const resultCards = document.getElementById('resultCards');
+  
+  if (flippedCards.length === 0) {
+    resultEmpty.style.display = 'block';
+    resultHeader.style.display = 'none';
+    resultCards.innerHTML = '';
+    return;
+  }
+  
+  resultEmpty.style.display = 'none';
+  resultHeader.style.display = 'block';
+  resultCards.innerHTML = '';
+  
+  // 位置名称
+  const positions = ['过去', '现在', '未来', '原因', '结果', '建议', '阻碍', '助力', '隐藏', '最终'];
+  
+  flippedCards.forEach(index => {
+    const card = shuffledCards[index];
+    const position = positions[index] || `第${index+1}张`;
+    
+    const resultItem = document.createElement('div');
+    resultItem.className = 'result-card-item';
+    
+    resultItem.innerHTML = `
+      <div class="result-pos">${position}</div>
+      <div class="result-info">
+        <div class="result-name">${card.name} ${card.reversed ? '<span class="result-reversed">(逆位)</span>' : ''}</div>
+        <div class="result-suit">${card.suit} · ${card.keywords}</div>
+        <div class="result-meaning">${card.reversed ? `逆位：${reverseMeaning(card.meaning)}` : card.meaning}</div>
+      </div>
+    `;
+    
+    resultCards.appendChild(resultItem);
+  });
+}
+
+// 生成逆位解释
+function reverseMeaning(meaning) {
+  // 简单的逆位含义生成规则
+  const reverseMap = {
+    '新的开始': '错失的机会',
+    '充满可能性': '受限的选择',
+    '无畏前行': '犹豫不决',
+    '意志': '缺乏决心',
+    '创造': '创造力受阻',
+    '直觉': '忽视直觉',
+    '丰饶': '匮乏',
+    '稳定': '混乱',
+    '爱': '关系破裂',
+    '胜利': '失败',
+    '勇气': '恐惧',
+    '智慧': '愚昧',
+    '公平': '不公',
+    '转变': '抗拒改变',
+    '希望': '绝望',
+    '成功': '失败',
+    '圆满': '不完整',
+    '力量': '软弱',
+    '平衡': '失衡',
+    '自由': '束缚',
+    '财富': '贫穷',
+    '健康': '疾病',
+    '喜悦': '悲伤',
+    '和谐': '冲突',
+    '成长': '停滞',
+    '机遇': '错失良机',
+    '忠诚': '背叛',
+    '保护': '危险',
+    '光明': '黑暗',
+    '突破': '停滞',
+    '重生': '停滞不前'
+  };
+  
+  let reversed = meaning;
+  Object.entries(reverseMap).forEach(([key, value]) => {
+    reversed = reversed.replace(key, value);
+  });
+  
+  // 添加逆位前缀
+  if (!reversed.startsWith('逆位：')) {
+    reversed = `原本的${meaning}，但逆位表示${reversed.replace('，', '，反而')}`;
+  }
+  
+  return reversed;
+}
+
+// 重置卡牌
+function resetCards() {
+  shuffledCards = [];
+  flippedCards = [];
+  
+  document.getElementById('cardsRow').innerHTML = '';
+  document.getElementById('cardHint').style.display = 'block';
+  document.getElementById('resultEmpty').style.display = 'block';
+  document.getElementById('resultHeader').style.display = 'none';
+  document.getElementById('resultCards').innerHTML = '';
+}
+
+// 页面加载初始化
+window.addEventListener('DOMContentLoaded', () => {
+  initStars();
+  initDeckSelection();
+});
+</script>
+</body>
+</html>
